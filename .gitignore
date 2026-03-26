@@ -1,0 +1,11 @@
+infra/data/*.ndjson
+infra/data/*.log
+infra/data/*.tmp
+.env
+.env.*
+!.env.example
+**/target/
+**/bin/
+**/__pycache__/
+**/*.pyc
+**/node_modules/

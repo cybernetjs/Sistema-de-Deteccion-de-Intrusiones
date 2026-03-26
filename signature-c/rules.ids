@@ -1,0 +1,3 @@
+alert tcp any any -> any any (msg:"Suspicious PowerShell"; content:"powershell"; sid:100001;)
+alert tcp any any -> any any (msg:"Possible SQLi"; content:"UNION SELECT"; sid:100002;)
+alert tcp any any -> any any (msg:"Path Traversal"; content:"../"; sid:100003;)

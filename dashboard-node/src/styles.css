@@ -1,0 +1,69 @@
+:root {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #0f172a;
+  background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 45%, #dbeafe 100%);
+}
+
+body {
+  margin: 0;
+}
+
+.layout {
+  padding: 20px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.hero p {
+  margin-top: 8px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.metric {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.metric p {
+  margin: 0;
+  color: #334155;
+}
+
+.metric h2 {
+  margin: 6px 0 0;
+}
+
+.table-wrap {
+  overflow: auto;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+th {
+  background: #eff6ff;
+}

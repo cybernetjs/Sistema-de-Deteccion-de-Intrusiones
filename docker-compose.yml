@@ -1,0 +1,98 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:9200:9200"
+
+  nats:
+    image: nats:2.10-alpine
+    ports:
+      - "127.0.0.1:4222:4222"
+
+  processing-rust:
+    build:
+      context: ./processing-rust
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./infra/data:/data
+    depends_on:
+      - nats
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SENSOR_IP=${SENSOR_IP:-127.0.0.1}
+      - REAL_MODE=true
+      - LIVE_INPUT_PATH=/data/live_input_ipv4.ndjson
+
+  analytics-python:
+    build:
+      context: ./analytics-python
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./infra/data:/data
+    environment:
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - processing-rust
+      - nats
+
+  alerting-go:
+    build:
+      context: ./alerting-go
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./infra/data:/data
+    environment:
+      - ELASTIC_URL=http://elasticsearch:9200
+      - NATS_URL=nats://nats:4222
+      - ALERT_MIN_SEVERITY=medium
+    ports:
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      - analytics-python
+      - elasticsearch
+      - nats
+
+  backend-go:
+    build:
+      context: ./backend-go
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./infra/data:/data
+    environment:
+      - ELASTIC_URL=http://elasticsearch:9200
+      - ALERT_SERVICE_URL=http://alerting-go:8090
+      - CORS_ALLOW_ORIGIN=http://localhost:3000
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - alerting-go
+
+  dashboard-node:
+    build:
+      context: ./dashboard-node
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      - REACT_APP_API_URL=http://localhost:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend-go
